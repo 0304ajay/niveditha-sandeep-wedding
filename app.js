@@ -139,13 +139,13 @@
       dockActionLabel.textContent = 'Unmute';
     } else if (autoplayBlocked) {
       headerAudioLabel.textContent = 'Play Music';
-      heroPlayLabel.textContent = 'Tap Anywhere for “Naguva Nayana”';
-      dockStatus.textContent = 'Tap anywhere to start sound';
+      heroPlayLabel.textContent = 'Play “Naguva Nayana”';
+      dockStatus.textContent = 'Plays on first tap · Or click Play';
       dockActionLabel.textContent = 'Play';
     } else {
       headerAudioLabel.textContent = 'Play Music';
       heroPlayLabel.textContent = 'Play “Naguva Nayana”';
-      dockStatus.textContent = 'Tap to Play Song';
+      dockStatus.textContent = 'Play Song';
       dockActionLabel.textContent = 'Play';
     }
   }
@@ -205,19 +205,36 @@
   heroPlayBtn.addEventListener('click', toggleMusic);
   floatingAudioBtn.addEventListener('click', toggleMusic);
 
-  // If browser blocked unmuted autoplay on load, unmute on very first tap or keypress
+  // Unlock audio automatically on the first touch, click, or keypress anywhere
+  function removeUnlockListeners() {
+    ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach((evt) => {
+      document.removeEventListener(evt, unlockAudioOnFirstGesture);
+    });
+  }
+
   function unlockAudioOnFirstGesture(e) {
     if (e.target.closest('#headerAudioBtn, #heroPlayBtn, #floatingAudioBtn')) return;
-    if (!userExplicitlyMuted && (autoplayBlocked || !isPlaying || isMuted)) {
-      playMusic();
-    }
-    if (isPlaying && !isMuted) {
-      document.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
-      document.removeEventListener('keydown', unlockAudioOnFirstGesture);
+    if (userExplicitlyMuted) return;
+    if (bgMusic.paused || !isPlaying || isMuted) {
+      bgMusic.muted = false;
+      bgMusic.volume = 0.65;
+      const p = bgMusic.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          isPlaying = true;
+          isMuted = false;
+          autoplayBlocked = false;
+          syncAudioUI();
+          removeUnlockListeners();
+        }).catch(() => {});
+      }
+    } else {
+      removeUnlockListeners();
     }
   }
-  document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { passive: true });
-  document.addEventListener('keydown', unlockAudioOnFirstGesture, { passive: true });
+  ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach((evt) => {
+    document.addEventListener(evt, unlockAudioOnFirstGesture, { passive: true });
+  });
 
   // Attempt instant autoplay immediately on page load
   syncAudioUI();
