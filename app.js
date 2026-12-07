@@ -1,8 +1,6 @@
 (() => {
   'use strict';
 
-  const YT_VIDEO_ID = 'Dajcwrykmf8';
-
   const scrollProgress = document.getElementById('scrollProgress');
   const siteHeader = document.getElementById('siteHeader');
   const headerAudioBtn = document.getElementById('headerAudioBtn');
@@ -13,17 +11,14 @@
   const floatingAudioBtn = document.getElementById('floatingAudioBtn');
   const dockStatus = document.getElementById('dockStatus');
   const dockActionLabel = document.getElementById('dockActionLabel');
-  const fallbackAudio = document.getElementById('fallbackAudio');
+  const bgMusic = document.getElementById('bgMusic');
   const toastEl = document.getElementById('toast');
 
-  let ytPlayer = null;
-  let ytReady = false;
-  let useFallback = false;
-  let pendingPlay = true;
   let isPlaying = false;
   let isMuted = false;
   let autoplayBlocked = false;
   let userExplicitlyMuted = false;
+  let fadeTimer = null;
   let toastTimer = null;
 
   const GALLERY_ITEMS = [
@@ -103,8 +98,27 @@
   }
 
   /* ========================================================================
-     YouTube Background Song Controller (Dajcwrykmf8: Naguva Nayana)
+     Instant Local MP3 Audio Controller (Naguva Nayana)
      ======================================================================== */
+  function fadeVolume(targetVol, durationMs, onDone) {
+    clearInterval(fadeTimer);
+    const steps = 14;
+    const stepMs = Math.max(15, Math.floor(durationMs / steps));
+    const startVol = bgMusic.volume;
+    const delta = (targetVol - startVol) / steps;
+    let count = 0;
+
+    fadeTimer = setInterval(() => {
+      count += 1;
+      bgMusic.volume = Math.max(0, Math.min(1, startVol + delta * count));
+      if (count >= steps) {
+        clearInterval(fadeTimer);
+        bgMusic.volume = targetVol;
+        if (onDone) onDone();
+      }
+    }, stepMs);
+  }
+
   function syncAudioUI() {
     const active = isPlaying && !isMuted;
 
@@ -124,75 +138,45 @@
       dockStatus.textContent = 'Muted · Click to Unmute';
       dockActionLabel.textContent = 'Unmute';
     } else if (autoplayBlocked) {
-      headerAudioLabel.textContent = 'Unmute';
-      heroPlayLabel.textContent = 'Unmute “Naguva Nayana”';
-      dockStatus.textContent = 'Tap anywhere for sound';
-      dockActionLabel.textContent = 'Unmute';
+      headerAudioLabel.textContent = 'Play Music';
+      heroPlayLabel.textContent = 'Tap Anywhere for “Naguva Nayana”';
+      dockStatus.textContent = 'Tap anywhere to start sound';
+      dockActionLabel.textContent = 'Play';
     } else {
       headerAudioLabel.textContent = 'Play Music';
       heroPlayLabel.textContent = 'Play “Naguva Nayana”';
-      dockStatus.textContent = 'Starting Song...';
+      dockStatus.textContent = 'Tap to Play Song';
       dockActionLabel.textContent = 'Play';
     }
-  }
-
-  function startFallbackAudio() {
-    useFallback = true;
-    fallbackAudio.muted = false;
-    fallbackAudio.volume = 0.55;
-    fallbackAudio.play().then(() => {
-      autoplayBlocked = false;
-      isPlaying = true;
-      isMuted = false;
-      syncAudioUI();
-    }).catch(() => {
-      autoplayBlocked = true;
-      isPlaying = false;
-      isMuted = true;
-      syncAudioUI();
-    });
   }
 
   function playMusic() {
     userExplicitlyMuted = false;
     autoplayBlocked = false;
     isMuted = false;
+    bgMusic.muted = false;
 
-    if (useFallback) {
-      startFallbackAudio();
-      return;
-    }
-
-    if (!ytReady || !ytPlayer) {
-      pendingPlay = true;
-      dockStatus.textContent = 'Starting Song...';
-      syncAudioUI();
-      return;
-    }
-
-    try {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(70);
-      ytPlayer.playVideo();
-      isPlaying = true;
-      syncAudioUI();
-
-      // If browser blocked unmuted autoplay, keep playing muted and unmute on first tap
-      setTimeout(() => {
-        if (userExplicitlyMuted || !ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
-        const state = ytPlayer.getPlayerState();
-        if (state !== window.YT.PlayerState.PLAYING) {
-          autoplayBlocked = true;
-          isMuted = true;
-          try {
-            ytPlayer.mute();
-            ytPlayer.playVideo();
-          } catch (_) {}
+    if (bgMusic.paused) {
+      bgMusic.volume = 0.65;
+      const p = bgMusic.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          isPlaying = true;
+          autoplayBlocked = false;
           syncAudioUI();
-        }
-      }, 900);
-    } catch (_) {
-      startFallbackAudio();
+        }).catch(() => {
+          isPlaying = false;
+          autoplayBlocked = true;
+          syncAudioUI();
+        });
+      } else {
+        isPlaying = true;
+        syncAudioUI();
+      }
+    } else {
+      isPlaying = true;
+      fadeVolume(0.65, 250);
+      syncAudioUI();
     }
   }
 
@@ -200,17 +184,10 @@
     userExplicitlyMuted = true;
     autoplayBlocked = false;
     isMuted = true;
-    pendingPlay = false;
-
-    if (useFallback) {
-      fallbackAudio.muted = true;
-    } else if (ytReady && ytPlayer) {
-      try {
-        ytPlayer.mute();
-      } catch (_) {}
-    }
-
     syncAudioUI();
+    fadeVolume(0, 300, () => {
+      bgMusic.muted = true;
+    });
     showToast('Background music muted');
   }
 
@@ -228,13 +205,13 @@
   heroPlayBtn.addEventListener('click', toggleMusic);
   floatingAudioBtn.addEventListener('click', toggleMusic);
 
-  // If browser blocked unmuted autoplay on load, unmute seamlessly on first tap or keypress
+  // If browser blocked unmuted autoplay on load, unmute on very first tap or keypress
   function unlockAudioOnFirstGesture(e) {
     if (e.target.closest('#headerAudioBtn, #heroPlayBtn, #floatingAudioBtn')) return;
     if (!userExplicitlyMuted && (autoplayBlocked || !isPlaying || isMuted)) {
       playMusic();
     }
-    if (!autoplayBlocked && isPlaying && !isMuted) {
+    if (isPlaying && !isMuted) {
       document.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
       document.removeEventListener('keydown', unlockAudioOnFirstGesture);
     }
@@ -242,75 +219,9 @@
   document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { passive: true });
   document.addEventListener('keydown', unlockAudioOnFirstGesture, { passive: true });
 
-  // Load Official YouTube IFrame API (preloaded in <head> for faster startup)
-  function createYTPlayer() {
-    if (ytPlayer) return;
-    try {
-      ytPlayer = new window.YT.Player('ytPlayer', {
-        height: '113',
-        width: '200',
-        videoId: YT_VIDEO_ID,
-        playerVars: {
-          autoplay: 1,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          iv_load_policy: 3,
-          loop: 1,
-          modestbranding: 1,
-          playsinline: 1,
-          playlist: YT_VIDEO_ID,
-          rel: 0,
-          origin: window.location.origin
-        },
-        events: {
-          onReady: () => {
-            ytReady = true;
-            if (pendingPlay && !userExplicitlyMuted) {
-              pendingPlay = false;
-              playMusic();
-            }
-          },
-          onStateChange: (event) => {
-            if (!window.YT) return;
-            if (event.data === window.YT.PlayerState.PLAYING) {
-              isPlaying = true;
-              isMuted = Boolean(ytPlayer && ytPlayer.isMuted && ytPlayer.isMuted());
-              if (!isMuted) autoplayBlocked = false;
-              syncAudioUI();
-            } else if (event.data === window.YT.PlayerState.ENDED) {
-              try {
-                ytPlayer.playVideo();
-              } catch (_) {}
-            }
-          },
-          onError: () => {
-            const wasTrying = pendingPlay || (isPlaying && !isMuted);
-            useFallback = true;
-            if (wasTrying) startFallbackAudio();
-          }
-        }
-      });
-    } catch (_) {
-      useFallback = true;
-      startFallbackAudio();
-    }
-  }
-
-  function initYouTubePlayer() {
-    if (window.location.protocol === 'file:') {
-      useFallback = true;
-      startFallbackAudio();
-      return;
-    }
-
-    window.__initWeddingYT = createYTPlayer;
-    if (window.__ytApiReady || (window.YT && window.YT.Player)) {
-      createYTPlayer();
-    }
-  }
+  // Attempt instant autoplay immediately on page load
   syncAudioUI();
-  initYouTubePlayer();
+  playMusic();
 
   /* ========================================================================
      Scroll Reveal Observer

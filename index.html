@@ -12,29 +12,15 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://www.youtube.com" />
-  <link rel="preconnect" href="https://s.ytimg.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <script>
-    window.__ytApiReady = false;
-    window.onYouTubeIframeAPIReady = function () {
-      window.__ytApiReady = true;
-      if (typeof window.__initWeddingYT === 'function') window.__initWeddingYT();
-    };
-  </script>
-  <script src="https://www.youtube.com/iframe_api" async></script>
 </head>
 <body>
   <!-- Scroll Progress Gold Hairline -->
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- YouTube Background Music Mount (200x113 off-visual layer so browsers keep audio active) -->
-  <div class="yt-audio-mount" aria-hidden="true">
-    <div id="ytPlayer"></div>
-  </div>
-  <!-- Offline / Ad-blocker Fallback Audio -->
-  <audio id="fallbackAudio" src="assets/audio/wedding-romance.mp3" loop preload="none"></audio>
+  <!-- Local Background Song (Instant Load & Playback) -->
+  <audio id="bgMusic" src="assets/audio/naguva-nayana.mp3" loop preload="auto"></audio>
 
   <!-- Luxury Frosted Header -->
   <header class="site-header" id="siteHeader">
