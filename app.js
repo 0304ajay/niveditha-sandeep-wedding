@@ -21,44 +21,6 @@
   let fadeTimer = null;
   let toastTimer = null;
 
-  const GALLERY_ITEMS = [
-    {
-      src: 'assets/images/couple-temple-steps.jpg',
-      alt: 'Niveditha and Sandeep seated together on carved temple steps',
-      tag: 'PORTRAIT 01',
-      title: 'Together Forever',
-      desc: 'A quiet moment of grace and laughter on ancient carved temple stone steps.'
-    },
-    {
-      src: 'assets/images/couple-temple-pillars.jpg',
-      alt: 'Sandeep and Niveditha standing between carved stone temple pillars',
-      tag: 'PORTRAIT 02',
-      title: 'Sacred Heritage',
-      desc: 'Standing side by side beneath timeless stone pillars with the temple gopuram rising behind.'
-    },
-    {
-      src: 'assets/images/couple-stage-portrait.jpg',
-      alt: 'Niveditha in pink silk saree and Sandeep on ornate floral backdrop',
-      tag: 'PORTRAIT 03',
-      title: 'Engagement Memories',
-      desc: 'Radiant in pink Kanjeevaram silk, celebrating the promise of a lifetime together.'
-    },
-    {
-      src: 'assets/images/couple-traditional-smile.jpg',
-      alt: 'Niveditha smiling warmly beside Sandeep in traditional white kurta',
-      tag: 'PORTRAIT 04',
-      title: 'Joy & Grace',
-      desc: 'Warm smiles and vibrant saffron-magenta silk marking the days leading up to the wedding.'
-    },
-    {
-      src: 'assets/images/couple-traditional-duo.jpg',
-      alt: 'Candid portrait of Niveditha in orange silk saree and Sandeep',
-      tag: 'PORTRAIT 05',
-      title: 'Side by Side',
-      desc: 'Walking hand in hand toward a new chapter filled with love and blessings.'
-    }
-  ];
-
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('is-shown');
@@ -384,90 +346,10 @@
   requestAnimationFrame(initScratchCard);
 
   /* ========================================================================
-     Interactive Portrait Deck & Lightbox
+     Keyboard Shortcut (M to Mute/Unmute)
      ======================================================================== */
-  const deckMainImg = document.getElementById('deckMainImg');
-  const deckCounter = document.getElementById('deckCounter');
-  const deckTag = document.getElementById('deckTag');
-  const deckTitle = document.getElementById('deckTitle');
-  const deckDesc = document.getElementById('deckDesc');
-  const filmstrip = document.getElementById('filmstrip');
-  let deckIndex = 0;
-
-  GALLERY_ITEMS.forEach((item, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `thumb-btn ${idx === 0 ? 'is-active' : ''}`;
-    btn.setAttribute('aria-label', `Show portrait ${idx + 1}: ${item.title}`);
-    btn.innerHTML = `<img src="${item.src}" alt="${item.alt}" loading="lazy" />`;
-    btn.addEventListener('click', () => setDeckIndex(idx));
-    filmstrip.appendChild(btn);
-  });
-
-  function setDeckIndex(idx) {
-    deckIndex = (idx + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
-    const item = GALLERY_ITEMS[deckIndex];
-    deckMainImg.style.opacity = '0.35';
-    setTimeout(() => {
-      deckMainImg.src = item.src;
-      deckMainImg.alt = item.alt;
-      deckMainImg.style.opacity = '1';
-    }, 120);
-
-    deckCounter.textContent = `${String(deckIndex + 1).padStart(2, '0')} / ${String(GALLERY_ITEMS.length).padStart(2, '0')}`;
-    deckTag.textContent = item.tag;
-    deckTitle.textContent = item.title;
-    deckDesc.textContent = item.desc;
-
-    filmstrip.querySelectorAll('.thumb-btn').forEach((thumb, i) => {
-      thumb.classList.toggle('is-active', i === deckIndex);
-    });
-  }
-
-  document.getElementById('deckPrev').addEventListener('click', () => setDeckIndex(deckIndex - 1));
-  document.getElementById('deckNext').addEventListener('click', () => setDeckIndex(deckIndex + 1));
-
-  const lightbox = document.getElementById('lightbox');
-  const lbImage = document.getElementById('lbImage');
-  const lbCaption = document.getElementById('lbCaption');
-  const lbClose = document.getElementById('lbClose');
-  let lbIndex = 0;
-
-  function renderLightbox(idx) {
-    lbIndex = (idx + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
-    const item = GALLERY_ITEMS[lbIndex];
-    lbImage.src = item.src;
-    lbImage.alt = item.alt;
-    lbCaption.textContent = `${lbIndex + 1} / ${GALLERY_ITEMS.length} · ${item.title} — ${item.desc}`;
-  }
-
-  function openLightbox(idx) {
-    renderLightbox(idx);
-    lightbox.hidden = false;
-    document.body.style.overflow = 'hidden';
-    lbClose.focus();
-  }
-
-  function closeLightbox() {
-    lightbox.hidden = true;
-    document.body.style.overflow = '';
-  }
-
-  document.getElementById('deckExpandBtn').addEventListener('click', () => openLightbox(deckIndex));
-  deckMainImg.addEventListener('click', () => openLightbox(deckIndex));
-  lbClose.addEventListener('click', closeLightbox);
-  document.getElementById('lbPrev').addEventListener('click', () => renderLightbox(lbIndex - 1));
-  document.getElementById('lbNext').addEventListener('click', () => renderLightbox(lbIndex + 1));
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-
   document.addEventListener('keydown', (e) => {
-    if (!lightbox.hidden) {
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') renderLightbox(lbIndex - 1);
-      if (e.key === 'ArrowRight') renderLightbox(lbIndex + 1);
-    } else if (e.key.toLowerCase() === 'm' && !e.target.matches('input, textarea')) {
+    if (e.key.toLowerCase() === 'm' && !e.target.matches('input, textarea')) {
       toggleMusic();
     }
   });
@@ -507,68 +389,10 @@
   setInterval(tickCountdown, 1000);
 
   /* ========================================================================
-     Interactive Guest Blessings Wall
-     ======================================================================== */
-  const WISHES_KEY = 'ns_wedding_wishes_v2';
-  const defaultWishes = [
-    {
-      name: 'With Love · Both Families',
-      msg: 'Your presence and blessings will mean the world to us as Niveditha & Sandeep begin their forever.'
-    },
-    {
-      name: 'Warmest Blessings',
-      msg: 'Wishing you both a lifetime of love, harmony, laughter, and cherished moments together.'
-    }
-  ];
-
-  const wishesWall = document.getElementById('wishesWall');
-  function loadWishes() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(WISHES_KEY) || 'null');
-      return Array.isArray(saved) && saved.length ? saved : defaultWishes;
-    } catch (_) {
-      return defaultWishes;
-    }
-  }
-
-  function renderWishes(list) {
-    wishesWall.innerHTML = '';
-    list.slice(0, 6).forEach((item) => {
-      const card = document.createElement('article');
-      card.className = 'wish-card';
-      const p = document.createElement('p');
-      p.textContent = `“${item.msg}”`;
-      const span = document.createElement('span');
-      span.textContent = item.name;
-      card.append(p, span);
-      wishesWall.appendChild(card);
-    });
-  }
-
-  let wishesList = loadWishes();
-  renderWishes(wishesList);
-
-  document.getElementById('wishForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const nameInput = document.getElementById('wishName');
-    const msgInput = document.getElementById('wishMsg');
-    const name = nameInput.value.trim();
-    const msg = msgInput.value.trim();
-    if (!name || !msg) return;
-
-    wishesList = [{ name, msg }, ...wishesList];
-    try {
-      localStorage.setItem(WISHES_KEY, JSON.stringify(wishesList));
-    } catch (_) {}
-    renderWishes(wishesList);
-    nameInput.value = '';
-    msgInput.value = '';
-    showToast('Your blessing has been added!');
-  });
-
-  /* ========================================================================
      Calendar (.ics) Export & Copy Address
      ======================================================================== */
+  const VENUE_ADDRESS = 'Balepura, Sulibele Road, Devanahalli, Karnataka';
+
   document.getElementById('downloadIcsBtn').addEventListener('click', () => {
     const ics = [
       'BEGIN:VCALENDAR',
@@ -579,14 +403,14 @@
       'DTSTART;TZID=Asia/Kolkata:20261213T180000',
       'DTEND;TZID=Asia/Kolkata:20261213T220000',
       'SUMMARY:Niveditha & Sandeep — Wedding Reception',
-      'LOCATION:Shri Muddamma Kakkana Convention Hall, Balepura, Sulibele Road, Devanahalli, Karnataka',
+      `LOCATION:${VENUE_ADDRESS}`,
       'END:VEVENT',
       'BEGIN:VEVENT',
       'UID:ns-muhurutham-2026@wedding',
       'DTSTART;TZID=Asia/Kolkata:20261214T065000',
       'DTEND;TZID=Asia/Kolkata:20261214T073500',
       'SUMMARY:Niveditha & Sandeep — Wedding Muhurutham',
-      'LOCATION:Shri Muddamma Kakkana Convention Hall, Balepura, Sulibele Road, Devanahalli, Karnataka',
+      `LOCATION:${VENUE_ADDRESS}`,
       'END:VEVENT',
       'END:VCALENDAR'
     ].join('\r\n');
@@ -604,12 +428,11 @@
   });
 
   document.getElementById('copyAddressBtn').addEventListener('click', async () => {
-    const addr = 'Shri Muddamma Kakkana Convention Hall, Balepura, Sulibele Road, Devanahalli, Karnataka';
     try {
-      await navigator.clipboard.writeText(addr);
+      await navigator.clipboard.writeText(VENUE_ADDRESS);
       showToast('Venue address copied to clipboard');
     } catch (_) {
-      showToast(addr);
+      showToast(VENUE_ADDRESS);
     }
   });
 })();

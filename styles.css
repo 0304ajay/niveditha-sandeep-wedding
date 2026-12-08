@@ -1249,7 +1249,7 @@ button {
 .audio-dock {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
   z-index: 130;
 }
 
@@ -1493,7 +1493,7 @@ button {
 
   .audio-dock {
     right: 12px;
-    bottom: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
   }
 }
 
