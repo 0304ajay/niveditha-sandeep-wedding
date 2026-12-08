@@ -103,6 +103,11 @@ button {
   color: var(--ivory);
 }
 
+body.curtain-locked {
+  overflow: hidden;
+  height: 100svh;
+}
+
 /* Scroll Progress Hairline */
 .scroll-progress {
   position: fixed;
@@ -115,17 +120,178 @@ button {
   transition: width 0.08s linear;
 }
 
-/* Hidden YouTube Audio Mount (kept >= 200px & tiny opacity so browsers don't suspend playback) */
-.yt-audio-mount {
+/* ==========================================================================
+   Imperial Emerald & Gold Opening Curtain
+   ========================================================================== */
+.entrance-curtain {
   position: fixed;
-  right: 8px;
-  bottom: 8px;
-  width: 200px;
-  height: 113px;
-  opacity: 0.001;
-  pointer-events: none;
-  z-index: -1;
+  inset: 0;
+  z-index: 240;
+  display: grid;
+  place-items: center;
+  padding: 24px;
   overflow: hidden;
+  isolation: isolate;
+}
+
+.curtain-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(29, 74, 60, 0.55), transparent 62%),
+    linear-gradient(160deg, #0b221b 0%, #102d24 55%, #091c16 100%);
+  transition: transform 1.05s cubic-bezier(0.76, 0, 0.24, 1);
+  z-index: 1;
+}
+
+.curtain-left {
+  left: 0;
+  border-right: 1px solid rgba(227, 194, 127, 0.22);
+}
+
+.curtain-right {
+  right: 0;
+  border-left: 1px solid rgba(227, 194, 127, 0.22);
+}
+
+.curtain-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 62%, rgba(227, 194, 127, 0.16), transparent 45%);
+  transition: opacity 0.6s ease;
+}
+
+.curtain-frame {
+  position: relative;
+  z-index: 3;
+  width: min(440px, 92vw);
+  padding: 56px 28px 48px;
+  text-align: center;
+  border: 1px solid rgba(198, 156, 77, 0.52);
+  background: rgba(11, 34, 27, 0.42);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.curtain-inner-border {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(227, 194, 127, 0.34);
+  pointer-events: none;
+}
+
+.curtain-monogram {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--gold-bright);
+  margin-bottom: 24px;
+}
+
+.curtain-monogram span {
+  font-style: italic;
+}
+
+.curtain-kicker {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: rgba(251, 248, 243, 0.82);
+}
+
+.curtain-names {
+  margin: 0 0 18px;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(40px, 9vw, 56px);
+  line-height: 1.04;
+  color: var(--gold-bright);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.curtain-names span {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.curtain-date {
+  margin: 0 0 34px;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: rgba(251, 248, 243, 0.9);
+}
+
+.curtain-open-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 34px;
+  border-radius: 999px;
+  border: 2px solid #fff6dc;
+  background: linear-gradient(135deg, #e7c67e, #c69c4d);
+  color: #10241c;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(227, 194, 127, 0.2), 0 0 32px rgba(227, 194, 127, 0.42);
+  animation: curtainBtnGlow 2.4s ease-in-out infinite;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.curtain-open-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 0 6px rgba(227, 194, 127, 0.28), 0 0 42px rgba(227, 194, 127, 0.62);
+}
+
+.curtain-open-btn:active {
+  transform: scale(0.98);
+}
+
+.curtain-hint {
+  margin: 16px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(251, 248, 243, 0.68);
+}
+
+@keyframes curtainBtnGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(227, 194, 127, 0.16), 0 0 24px rgba(227, 194, 127, 0.34);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(227, 194, 127, 0.26), 0 0 42px rgba(227, 194, 127, 0.58);
+  }
+}
+
+.entrance-curtain.is-opening {
+  pointer-events: none;
+}
+
+.entrance-curtain.is-opening .curtain-frame {
+  opacity: 0;
+  transform: scale(0.96) translateY(-10px);
+}
+
+.entrance-curtain.is-opening .curtain-glow {
+  opacity: 0;
+}
+
+.entrance-curtain.is-opening .curtain-left {
+  transform: translateX(-102%);
+}
+
+.entrance-curtain.is-opening .curtain-right {
+  transform: translateX(102%);
 }
 
 /* Typography Helpers */

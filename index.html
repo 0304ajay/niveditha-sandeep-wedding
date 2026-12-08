@@ -15,12 +15,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="curtain-locked">
   <!-- Scroll Progress Gold Hairline -->
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <!-- Local Background Song (Instant Load & Playback) -->
   <audio id="bgMusic" src="assets/audio/naguva-nayana.mp3" loop preload="auto"></audio>
+
+  <!-- Imperial Emerald & Gold Opening Curtain (Unlocks Instant Music Playback) -->
+  <section id="entranceCurtain" class="entrance-curtain" aria-label="Wedding invitation entrance">
+    <div class="curtain-panel curtain-left" aria-hidden="true"></div>
+    <div class="curtain-panel curtain-right" aria-hidden="true"></div>
+    <div class="curtain-glow" aria-hidden="true"></div>
+
+    <div class="curtain-frame">
+      <div class="curtain-inner-border" aria-hidden="true"></div>
+      <div class="curtain-monogram">N <span>&amp;</span> S</div>
+      <p class="curtain-kicker">YOU ARE CORDIALLY INVITED</p>
+      <h2 class="curtain-names">
+        Niveditha <span>&amp;</span><br />Sandeep
+      </h2>
+      <p class="curtain-date">13 — 14 December 2026</p>
+
+      <button type="button" id="openCurtainBtn" class="curtain-open-btn">
+        <span aria-hidden="true">♫</span>
+        <span>Open Invitation</span>
+      </button>
+
+      <p class="curtain-hint">Tap to open with music</p>
+    </div>
+  </section>
 
   <!-- Luxury Frosted Header -->
   <header class="site-header" id="siteHeader">

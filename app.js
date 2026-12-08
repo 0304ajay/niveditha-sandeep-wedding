@@ -12,6 +12,8 @@
   const dockStatus = document.getElementById('dockStatus');
   const dockActionLabel = document.getElementById('dockActionLabel');
   const bgMusic = document.getElementById('bgMusic');
+  const entranceCurtain = document.getElementById('entranceCurtain');
+  const openCurtainBtn = document.getElementById('openCurtainBtn');
   const toastEl = document.getElementById('toast');
 
   let isPlaying = false;
@@ -175,7 +177,7 @@
   }
 
   function unlockAudioOnFirstGesture(e) {
-    if (e.target.closest('#headerAudioBtn, #heroPlayBtn, #floatingAudioBtn')) return;
+    if (e.target.closest('#headerAudioBtn, #heroPlayBtn, #floatingAudioBtn, #openCurtainBtn')) return;
     if (userExplicitlyMuted) return;
     if (bgMusic.paused || !isPlaying || isMuted) {
       bgMusic.muted = false;
@@ -198,7 +200,25 @@
     document.addEventListener(evt, unlockAudioOnFirstGesture, { passive: true });
   });
 
-  // Attempt instant autoplay immediately on page load
+  // Entrance Curtain Handler: synchronous play() guarantees instant audio on every browser
+  function openInvitationCurtain() {
+    if (!entranceCurtain || entranceCurtain.classList.contains('is-opening')) return;
+    playMusic();
+    removeUnlockListeners();
+    entranceCurtain.classList.add('is-opening');
+    document.body.classList.remove('curtain-locked');
+    showerPetals();
+    requestAnimationFrame(() => initScratchCard());
+    setTimeout(() => {
+      entranceCurtain.style.display = 'none';
+    }, 1080);
+  }
+
+  if (openCurtainBtn) {
+    openCurtainBtn.addEventListener('click', openInvitationCurtain);
+  }
+
+  // Also attempt instant autoplay immediately if browser permits it
   syncAudioUI();
   playMusic();
 
